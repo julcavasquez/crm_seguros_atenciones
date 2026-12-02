@@ -1,0 +1,2 @@
+# crm_seguros_atenciones
+SISTEMA DE ATENCIONES Y VENTAS DE SEGUROS
