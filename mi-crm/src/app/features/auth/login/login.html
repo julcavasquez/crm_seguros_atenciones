@@ -1,0 +1,171 @@
+<div class="login-page">
+  <div class="login-container">
+    <!-- PANEL IZQUIERDO -->
+    <section class="brand-panel">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <i class="bi bi-shield-fill-check"></i>
+        </div>
+
+        <div>
+          <h1>SEGUROS <span>CRM</span></h1>
+          <p>Control de Atenciones y Ventas</p>
+        </div>
+      </div>
+
+      <div class="brand-message">
+        <h2>Tu seguridad,<br />nuestra prioridad</h2>
+        <div class="yellow-line"></div>
+      </div>
+
+      <div class="insurance-list">
+        <div>
+          <i class="bi bi-check-circle-fill"></i>
+          <span>SOAT</span>
+        </div>
+
+        <div>
+          <i class="bi bi-check-circle-fill"></i>
+          <span>SCTR</span>
+        </div>
+
+        <div>
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Vida Ley</span>
+        </div>
+      </div>
+
+      <div class="brand-bottom">
+        <i class="bi bi-car-front-fill"></i>
+        <span>Protegemos lo que más importa</span>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO -->
+    <section class="form-panel">
+      <div class="login-header">
+        <div class="user-icon">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+        <h2>Iniciar Sesión</h2>
+
+        <p>Ingresa tus credenciales para acceder al sistema</p>
+      </div>
+
+      <!-- FORMULARIO -->
+      <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm">
+        <!-- USUARIO -->
+        <div class="form-group">
+          <label for="usuario"> Usuario </label>
+
+          <div class="input-group custom-input">
+            <span class="input-group-text">
+              <i class="bi bi-person"></i>
+            </span>
+
+            <input
+              type="text"
+              id="usuario"
+              name="usuario"
+              class="form-control"
+              placeholder="Ingresa tu usuario"
+              [(ngModel)]="usuario"
+              required
+              autocomplete="username"
+            />
+          </div>
+        </div>
+
+        <!-- PIN -->
+        <div class="form-group">
+          <label for="pin"> Clave PIN </label>
+
+          <div class="input-group custom-input">
+            <span class="input-group-text">
+              <i class="bi bi-lock"></i>
+            </span>
+
+            <input
+              [type]="mostrarPin ? 'text' : 'password'"
+              id="pin"
+              name="pin"
+              class="form-control"
+              placeholder="Ingresa tu PIN"
+              [(ngModel)]="pin"
+              required
+              minlength="4"
+              maxlength="8"
+              inputmode="numeric"
+              autocomplete="current-password"
+            />
+
+            <button
+              type="button"
+              class="input-group-text btn-eye"
+              (click)="mostrarPin = !mostrarPin"
+              aria-label="Mostrar u ocultar PIN"
+            >
+              <i class="bi" [class.bi-eye]="!mostrarPin" [class.bi-eye-slash]="mostrarPin"> </i>
+            </button>
+          </div>
+        </div>
+
+        <!-- MENSAJE DE ERROR -->
+        @if (mensajeError) {
+          <div class="alert alert-danger mt-3">
+            <i class="bi bi-exclamation-circle"></i>
+            {{ mensajeError }}
+          </div>
+        }
+
+        <!-- BOTÓN INGRESAR -->
+        <button
+          type="submit"
+          class="btn btn-login w-100"
+          [disabled]="loginForm.invalid || cargando"
+        >
+          @if (cargando) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Verificando...
+          } @else {
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Ingresar
+          }
+        </button>
+      </form>
+
+      <!-- INFORMACIÓN INFERIOR -->
+      <div class="login-footer">
+        <div class="footer-message">
+          <span></span>
+          <p>Juntos, protegemos lo que más te importa</p>
+          <span></span>
+        </div>
+
+        <div class="security-info">
+          <div>
+            <i class="bi bi-shield-check"></i>
+            <small>Seguridad<br />en tus datos</small>
+          </div>
+
+          <div>
+            <i class="bi bi-headset"></i>
+            <small>Soporte<br />personalizado</small>
+          </div>
+
+          <div>
+            <i class="bi bi-handshake"></i>
+            <small>Confianza<br />siempre</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- COPYRIGHT -->
+  <footer class="page-footer">
+    © 2026 Seguros CRM. Todos los derechos reservados.
+    <span>SOAT | SCTR | Vida Ley</span>
+  </footer>
+</div>

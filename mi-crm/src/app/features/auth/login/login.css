@@ -1,0 +1,501 @@
+/* CONTENEDOR GENERAL */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  background:
+    radial-gradient(circle at top left, #dcecff, transparent 45%),
+    linear-gradient(135deg, #eef5ff, #d8e8ff);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* TARJETA PRINCIPAL */
+
+.login-container {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(10, 48, 105, 0.18);
+}
+
+/* PANEL IZQUIERDO */
+
+.brand-panel {
+  position: relative;
+  padding: 55px 45px;
+  display: flex;
+  flex-direction: column;
+  color: white;
+  background: linear-gradient(145deg, #063b82, #0759c7);
+  overflow: hidden;
+}
+
+.brand-panel::before {
+  content: '';
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  bottom: -120px;
+  right: -100px;
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-logo {
+  width: 75px;
+  height: 75px;
+  border: 3px solid white;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: white;
+}
+
+.brand-header h1 {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.brand-header h1 span {
+  color: #ffc928;
+}
+
+.brand-header p {
+  margin: 5px 0 0;
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.brand-message {
+  margin-top: 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-message h2 {
+  font-size: 42px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.yellow-line {
+  width: 180px;
+  height: 5px;
+  background: #ffc928;
+  border-radius: 10px;
+  margin-top: 20px;
+  transform: rotate(-4deg);
+}
+
+/* LISTA DE SEGUROS */
+
+.insurance-list {
+  margin-top: 45px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.insurance-list div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.insurance-list i {
+  color: #ffc928;
+  font-size: 24px;
+}
+
+.brand-bottom {
+  margin-top: auto;
+  padding-top: 50px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.brand-bottom i {
+  font-size: 40px;
+  color: #ffc928;
+}
+
+/* PANEL DERECHO */
+
+.form-panel {
+  padding: 55px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.user-icon {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e8f1ff;
+  color: #0759c7;
+  border-radius: 50%;
+  font-size: 55px;
+}
+
+.login-header h2 {
+  font-size: 34px;
+  font-weight: 800;
+  color: #092e68;
+  margin-bottom: 12px;
+}
+
+.login-header p {
+  color: #65758f;
+  font-size: 15px;
+}
+
+/* CAMPOS */
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  color: #183b70;
+  font-weight: 600;
+}
+
+.custom-input {
+  height: 60px;
+  border: 1px solid #c5d5ee;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+.custom-input:focus-within {
+  border-color: #0759c7;
+  box-shadow: 0 0 0 4px rgba(7, 89, 199, 0.1);
+}
+
+.custom-input .input-group-text {
+  border: none;
+  background: #f1f6ff;
+  color: #174a91;
+  padding: 0 20px;
+  font-size: 20px;
+}
+
+.custom-input .form-control {
+  border: none;
+  box-shadow: none;
+  font-size: 16px;
+  color: #183b70;
+}
+
+.custom-input .form-control::placeholder {
+  color: #9aaac2;
+}
+
+.btn-eye {
+  cursor: pointer;
+}
+
+/* BOTÓN */
+
+.btn-login {
+  height: 62px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #0759c7, #0875ef);
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.btn-login:hover {
+  background: linear-gradient(90deg, #0649a5, #0565d5);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(7, 89, 199, 0.25);
+}
+
+.btn-login:disabled {
+  opacity: 0.65;
+  transform: none;
+}
+
+/* PIE DEL LOGIN */
+
+.login-footer {
+  margin-top: 40px;
+}
+
+.footer-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  color: #174a91;
+  text-align: center;
+}
+
+.footer-message span {
+  height: 1px;
+  flex: 1;
+  background: #c5d5ee;
+}
+
+.footer-message p {
+  font-size: 14px;
+  font-style: italic;
+  margin: 0;
+}
+
+.security-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 25px;
+}
+
+.security-info div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  color: #174a91;
+}
+
+.security-info div + div {
+  border-left: 1px solid #d5e1f3;
+}
+
+.security-info i {
+  font-size: 30px;
+}
+
+.security-info small {
+  font-size: 12px;
+}
+
+/* COPYRIGHT */
+
+.page-footer {
+  width: 100%;
+  max-width: 1250px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 10px 0;
+  color: #174a91;
+  font-size: 13px;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 992px) {
+  .login-page {
+    padding: 20px;
+  }
+
+  .login-container {
+    grid-template-columns: 40% 60%;
+  }
+
+  .brand-panel {
+    padding: 35px 25px;
+  }
+
+  .brand-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .brand-header h1 {
+    font-size: 27px;
+  }
+
+  .brand-message {
+    margin-top: 50px;
+  }
+
+  .brand-message h2 {
+    font-size: 32px;
+  }
+
+  .form-panel {
+    padding: 40px 35px;
+  }
+}
+
+/* RESPONSIVE CELULAR */
+
+@media (max-width: 768px) {
+  .login-page {
+    padding: 15px;
+    justify-content: flex-start;
+  }
+
+  .login-container {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    min-height: auto;
+    border-radius: 20px;
+  }
+
+  .brand-panel {
+    padding: 25px;
+    min-height: 210px;
+  }
+
+  .brand-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .brand-logo {
+    width: 55px;
+    height: 55px;
+    font-size: 30px;
+    border-radius: 15px;
+  }
+
+  .brand-header h1 {
+    font-size: 25px;
+  }
+
+  .brand-header p {
+    font-size: 12px;
+  }
+
+  .brand-message {
+    margin-top: 25px;
+  }
+
+  .brand-message h2 {
+    font-size: 25px;
+  }
+
+  .yellow-line {
+    width: 100px;
+    margin-top: 10px;
+  }
+
+  .insurance-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .insurance-list div {
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .insurance-list i {
+    font-size: 16px;
+  }
+
+  .brand-bottom {
+    display: none;
+  }
+
+  .form-panel {
+    padding: 30px 25px;
+  }
+
+  .login-header {
+    margin-bottom: 25px;
+  }
+
+  .user-icon {
+    width: 75px;
+    height: 75px;
+    font-size: 40px;
+  }
+
+  .login-header h2 {
+    font-size: 27px;
+  }
+
+  .login-header p {
+    font-size: 13px;
+  }
+
+  .custom-input {
+    height: 55px;
+  }
+
+  .btn-login {
+    height: 55px;
+    font-size: 17px;
+  }
+
+  .login-footer {
+    margin-top: 30px;
+  }
+
+  .page-footer {
+    flex-direction: column;
+    text-align: center;
+    font-size: 11px;
+    padding-top: 20px;
+  }
+}
+
+/* CELULARES PEQUEÑOS */
+
+@media (max-width: 380px) {
+  .brand-header h1 {
+    font-size: 21px;
+  }
+
+  .brand-message h2 {
+    font-size: 22px;
+  }
+
+  .form-panel {
+    padding: 25px 18px;
+  }
+
+  .security-info small {
+    font-size: 10px;
+  }
+}
