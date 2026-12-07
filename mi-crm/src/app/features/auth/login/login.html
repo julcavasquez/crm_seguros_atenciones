@@ -1,171 +1,266 @@
+
 <div class="login-page">
-  <div class="login-container">
-    <!-- PANEL IZQUIERDO -->
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="login-card">
+
+    <!-- PANEL IZQUIERDO: PRESENTACIÓN -->
     <section class="brand-panel">
-      <div class="brand-header">
-        <div class="brand-logo">
-          <i class="bi bi-shield-fill-check"></i>
+
+      <div class="brand-content">
+
+        <!-- LOGO Y NOMBRE -->
+        <div class="brand-header">
+
+          <div class="brand-logo">
+            <i class="bi bi-car-front-fill"></i>
+          </div>
+
+          <div class="brand-title">
+            <h1>SEGUROS <span>CRM</span></h1>
+            <p>Control de Atenciones y Ventas</p>
+          </div>
+
         </div>
 
-        <div>
-          <h1>SEGUROS <span>CRM</span></h1>
-          <p>Control de Atenciones y Ventas</p>
+        <!-- ESLOGAN -->
+        <div class="brand-slogan">
+
+          <h2>
+            Tu seguridad,<br>
+            nuestra prioridad
+          </h2>
+
+          <div class="slogan-line"></div>
+
         </div>
+
+        <!-- TIPOS DE SEGUROS -->
+        <div class="insurance-list">
+
+          <div class="insurance-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>SOAT</span>
+          </div>
+
+          <div class="insurance-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>SCTR</span>
+          </div>
+
+          <div class="insurance-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Vida Ley</span>
+          </div>
+
+        </div>
+
+        <!-- IMAGEN DECORATIVA -->
+        <div class="family-image"></div>
+
       </div>
 
-      <div class="brand-message">
-        <h2>Tu seguridad,<br />nuestra prioridad</h2>
-        <div class="yellow-line"></div>
-      </div>
+      <div class="brand-decoration"></div>
 
-      <div class="insurance-list">
-        <div>
-          <i class="bi bi-check-circle-fill"></i>
-          <span>SOAT</span>
-        </div>
-
-        <div>
-          <i class="bi bi-check-circle-fill"></i>
-          <span>SCTR</span>
-        </div>
-
-        <div>
-          <i class="bi bi-check-circle-fill"></i>
-          <span>Vida Ley</span>
-        </div>
-      </div>
-
-      <div class="brand-bottom">
-        <i class="bi bi-car-front-fill"></i>
-        <span>Protegemos lo que más importa</span>
-      </div>
     </section>
 
-    <!-- PANEL DERECHO -->
+    <!-- PANEL DERECHO: LOGIN -->
     <section class="form-panel">
-      <div class="login-header">
-        <div class="user-icon">
+
+      <div class="login-content">
+
+        <!-- ICONO -->
+        <div class="login-avatar">
           <i class="bi bi-person-fill"></i>
         </div>
 
         <h2>Iniciar Sesión</h2>
 
-        <p>Ingresa tus credenciales para acceder al sistema</p>
-      </div>
+        <p class="login-description">
+          Ingresa tus credenciales para acceder al sistema
+        </p>
 
-      <!-- FORMULARIO -->
-      <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm">
-        <!-- USUARIO -->
-        <div class="form-group">
-          <label for="usuario"> Usuario </label>
+        <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm">
 
-          <div class="input-group custom-input">
-            <span class="input-group-text">
-              <i class="bi bi-person"></i>
-            </span>
+          <!-- USUARIO -->
+          <div class="form-group">
 
-            <input
-              type="text"
-              id="usuario"
-              name="usuario"
-              class="form-control"
-              placeholder="Ingresa tu usuario"
-              [(ngModel)]="usuario"
-              required
-              autocomplete="username"
-            />
+            <div class="input-group login-input">
+
+              <span class="input-group-text">
+                <i class="bi bi-person-fill"></i>
+              </span>
+
+              <input
+                type="text"
+                class="form-control"
+                name="usuario"
+                placeholder="Usuario"
+                [(ngModel)]="usuario"
+                autocomplete="username"
+                required>
+
+            </div>
+
           </div>
-        </div>
 
-        <!-- PIN -->
-        <div class="form-group">
-          <label for="pin"> Clave PIN </label>
+          <!-- PIN -->
+          <div class="form-group">
 
-          <div class="input-group custom-input">
-            <span class="input-group-text">
-              <i class="bi bi-lock"></i>
-            </span>
+            <div class="pin-header">
+              <label>Clave PIN</label>
+              <small>Ingresa tus 6 dígitos</small>
+            </div>
 
-            <input
-              [type]="mostrarPin ? 'text' : 'password'"
-              id="pin"
-              name="pin"
-              class="form-control"
-              placeholder="Ingresa tu PIN"
-              [(ngModel)]="pin"
-              required
-              minlength="4"
-              maxlength="8"
-              inputmode="numeric"
-              autocomplete="current-password"
-            />
+            <div class="pin-container">
 
-            <button
-              type="button"
-              class="input-group-text btn-eye"
-              (click)="mostrarPin = !mostrarPin"
-              aria-label="Mostrar u ocultar PIN"
-            >
-              <i class="bi" [class.bi-eye]="!mostrarPin" [class.bi-eye-slash]="mostrarPin"> </i>
-            </button>
+              <div class="pin-icon">
+                <i class="bi bi-lock-fill"></i>
+              </div>
+
+              <div class="pin-boxes">
+
+                @for (digito of pin; track $index; let i = $index) {
+
+                  <input
+                    #pinInput
+                    [type]="mostrarPin ? 'text' : 'password'"
+                    class="pin-input"
+                    [class.pin-filled]="digito !== ''"
+                    [value]="digito"
+                    maxlength="1"
+                    inputmode="numeric"
+                    pattern="[0-9]"
+                    autocomplete="one-time-code"
+                    [attr.aria-label]="'Dígito ' + (i + 1) + ' del PIN'"
+                    (input)="manejarPin($event, i)"
+                    (keydown)="manejarTecla($event, i)"
+                    (paste)="pegarPin($event)">
+
+                }
+
+              </div>
+
+              <button
+                type="button"
+                class="btn-show-pin"
+                (click)="mostrarPin = !mostrarPin"
+                [attr.aria-label]="mostrarPin ? 'Ocultar PIN' : 'Mostrar PIN'">
+
+                <i
+                  class="bi"
+                  [class.bi-eye]="!mostrarPin"
+                  [class.bi-eye-slash]="mostrarPin">
+                </i>
+
+              </button>
+
+            </div>
+
           </div>
-        </div>
 
-        <!-- MENSAJE DE ERROR -->
-        @if (mensajeError) {
-          <div class="alert alert-danger mt-3">
-            <i class="bi bi-exclamation-circle"></i>
-            {{ mensajeError }}
-          </div>
-        }
+          <!-- MENSAJE DE ERROR -->
+          @if (mensajeError) {
 
-        <!-- BOTÓN INGRESAR -->
-        <button
-          type="submit"
-          class="btn btn-login w-100"
-          [disabled]="loginForm.invalid || cargando"
-        >
-          @if (cargando) {
-            <span class="spinner-border spinner-border-sm me-2"></span>
-            Verificando...
-          } @else {
-            <i class="bi bi-box-arrow-in-right me-2"></i>
-            Ingresar
+            <div class="alert alert-danger login-error">
+              <i class="bi bi-exclamation-circle-fill me-2"></i>
+              {{ mensajeError }}
+            </div>
+
           }
-        </button>
-      </form>
 
-      <!-- INFORMACIÓN INFERIOR -->
-      <div class="login-footer">
-        <div class="footer-message">
+          <!-- BOTÓN INGRESAR -->
+          <button
+            type="submit"
+            class="btn btn-login"
+            [disabled]="cargando || !usuario.trim() || pinCompleto.length !== 6">
+
+            @if (cargando) {
+
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Verificando...
+
+            } @else {
+
+              <i class="bi bi-box-arrow-in-right"></i>
+              Ingresar
+
+            }
+
+          </button>
+
+        </form>
+
+        <!-- MENSAJE INFERIOR -->
+        <div class="login-motto">
+
           <span></span>
+
           <p>Juntos, protegemos lo que más te importa</p>
+
           <span></span>
+
         </div>
 
-        <div class="security-info">
-          <div>
-            <i class="bi bi-shield-check"></i>
-            <small>Seguridad<br />en tus datos</small>
+        <!-- BENEFICIOS -->
+        <div class="login-benefits">
+
+          <div class="benefit-item">
+
+            <i class="bi bi-shield-fill-check"></i>
+
+            <p>
+              Seguridad<br>
+              en tus datos
+            </p>
+
           </div>
 
-          <div>
+          <div class="benefit-item">
+
             <i class="bi bi-headset"></i>
-            <small>Soporte<br />personalizado</small>
+
+            <p>
+              Soporte<br>
+              personalizado
+            </p>
+
           </div>
 
-          <div>
-            <i class="bi bi-handshake"></i>
-            <small>Confianza<br />siempre</small>
+          <div class="benefit-item">
+
+            <i class="bi bi-bookmark-heart-fill"></i>
+
+            <p>
+              Confianza<br>
+              siempre
+            </p>
+
           </div>
+
         </div>
+
       </div>
+
     </section>
+
   </div>
 
-  <!-- COPYRIGHT -->
-  <footer class="page-footer">
-    © 2026 Seguros CRM. Todos los derechos reservados.
-    <span>SOAT | SCTR | Vida Ley</span>
+  <!-- FOOTER GENERAL -->
+  <footer class="login-footer">
+
+    <span>
+      © 2026 Seguros CRM. Todos los derechos reservados.
+    </span>
+
+    <div>
+      <span>SOAT</span>
+      <span class="footer-separator">|</span>
+      <span>SCTR</span>
+      <span class="footer-separator">|</span>
+      <span>Vida Ley</span>
+    </div>
+
   </footer>
+
 </div>
