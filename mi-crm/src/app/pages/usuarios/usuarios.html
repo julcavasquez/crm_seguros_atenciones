@@ -1,0 +1,207 @@
+@if (vistaActual === 'REGISTRO') {
+  <!-- VISTA DE REGISTRO -->
+  <app-registro-usuario (cancelar)="volverListado()" (registrado)="usuarioRegistrado()">
+  </app-registro-usuario>
+}
+
+@if (vistaActual === 'LISTADO') {
+  <!-- VISTA DE LISTADO -->
+  <div class="usuarios-container" *ngIf="vistaActual === 'LISTADO'">
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+      <div>
+        <h2>Gestión de Usuarios</h2>
+        <p>Administra los usuarios que tienen acceso al sistema.</p>
+      </div>
+
+      <button class="btn-new" type="button" (click)="abrirRegistro()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo usuario
+      </button>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-icon blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+
+        <div>
+          <small>Total usuarios</small>
+          <h3>{{ usuarios.length }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon green">
+          <i class="bi bi-person-check-fill"></i>
+        </div>
+
+        <div>
+          <small>Activos</small>
+          <h3>{{ contarEstado('ACTIVO') }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon red">
+          <i class="bi bi-person-x-fill"></i>
+        </div>
+
+        <div>
+          <small>Inactivos / bloqueados</small>
+          <h3>{{ contarNoActivos() }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h5>Listado de usuarios</h5>
+          <small>Usuarios registrados en el sistema</small>
+        </div>
+
+        <button
+          class="btn-refresh"
+          type="button"
+          (click)="cargarUsuarios()"
+          [disabled]="cargando"
+          title="Actualizar listado"
+        >
+          <i class="bi bi-arrow-clockwise"></i>
+          Actualizar
+        </button>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filters">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+
+          <input
+            type="text"
+            [(ngModel)]="busqueda"
+            placeholder="Buscar por usuario, nombre o correo..."
+          />
+        </div>
+
+        <select [(ngModel)]="filtroRol" class="filter-select">
+          <option value="">Todos los roles</option>
+          <option value="ADMINISTRADOR">Administrador</option>
+          <option value="SUPERVISOR">Supervisor</option>
+          <option value="TRABAJADOR">Trabajador</option>
+        </select>
+
+        <select [(ngModel)]="filtroEstado" class="filter-select">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO">Activo</option>
+          <option value="INACTIVO">Inactivo</option>
+          <option value="BLOQUEADO">Bloqueado</option>
+        </select>
+      </div>
+
+      <!-- CARGANDO -->
+      <div class="loading-state" *ngIf="cargando">
+        <div class="spinner-border text-primary"></div>
+        <p>Cargando usuarios...</p>
+      </div>
+
+      <!-- ERROR -->
+      <div class="error-state" *ngIf="!cargando && mensajeError">
+        <i class="bi bi-exclamation-circle"></i>
+        <p>{{ mensajeError }}</p>
+
+        <button class="btn-refresh" (click)="cargarUsuarios()">Reintentar</button>
+      </div>
+
+      <!-- TABLA DE DATOS -->
+      <div class="table-responsive" *ngIf="!cargando && !mensajeError">
+        <table class="table users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Nombres y apellidos</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Último acceso</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let usuario of usuariosFiltrados">
+              <td>#{{ usuario.id }}</td>
+
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">
+                    {{ usuario.nombres.charAt(0) }}
+                  </div>
+
+                  <strong>{{ usuario.usuario }}</strong>
+                </div>
+              </td>
+
+              <td>{{ usuario.nombres }} {{ usuario.apellidos }}</td>
+
+              <td>{{ usuario.correo || '—' }}</td>
+
+              <td>
+                <span
+                  class="role-badge"
+                  [ngClass]="{
+                    'role-admin': usuario.rol === 'ADMINISTRADOR',
+                    'role-supervisor': usuario.rol === 'SUPERVISOR',
+                    'role-worker': usuario.rol === 'TRABAJADOR',
+                  }"
+                >
+                  {{ usuario.rol }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="{
+                    'status-active': usuario.estado === 'ACTIVO',
+                    'status-inactive': usuario.estado === 'INACTIVO',
+                    'status-blocked': usuario.estado === 'BLOQUEADO',
+                  }"
+                >
+                  <span class="status-dot"></span>
+                  {{ usuario.estado }}
+                </span>
+              </td>
+
+              <td>
+                {{
+                  usuario.ultimo_acceso
+                    ? (usuario.ultimo_acceso | date: 'dd/MM/yyyy HH:mm')
+                    : 'Nunca'
+                }}
+              </td>
+            </tr>
+
+            <!-- SIN REGISTROS -->
+            <tr *ngIf="usuariosFiltrados.length === 0">
+              <td colspan="7" class="empty-state">
+                <i class="bi bi-person-x"></i>
+
+                <p>No se encontraron usuarios.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PIE DE TABLA -->
+      <div class="table-footer" *ngIf="!cargando && !mensajeError">
+        <span> Mostrando {{ usuariosFiltrados.length }} de {{ usuarios.length }} usuarios </span>
+      </div>
+    </div>
+  </div>
+}

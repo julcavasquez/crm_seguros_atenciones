@@ -1,0 +1,114 @@
+<div class="dashboard-container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" [class.collapsed]="menuColapsado">
+    <!-- LOGO -->
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-shield-fill-check"></i>
+      </div>
+
+      <div class="brand-text" *ngIf="!menuColapsado">
+        <h4>SEGUROS <span>CRM</span></h4>
+        <small>Control de Atenciones<br />y Ventas</small>
+      </div>
+    </div>
+
+    <!-- MENU -->
+    <nav class="sidebar-menu">
+      <button
+        *ngFor="let item of menuActual"
+        class="menu-item"
+        [class.active]="moduloActual === item.nombre"
+        (click)="navegar(item)"
+        [title]="menuColapsado ? item.nombre : ''"
+      >
+        <i [class]="'bi ' + item.icono"></i>
+
+        <span *ngIf="!menuColapsado">
+          {{ item.nombre }}
+        </span>
+      </button>
+    </nav>
+
+    <!-- PUBLICIDAD / PIE SIDEBAR -->
+    <div class="sidebar-advertising" *ngIf="!menuColapsado">
+      <h3>Tu aliado en seguros</h3>
+
+      <i class="bi bi-car-front-fill"></i>
+
+      <small>Protegemos lo que más importa</small>
+    </div>
+
+    <div class="sidebar-version" *ngIf="!menuColapsado">SEGUROS CRM v1.0</div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-container">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="toggle-button" (click)="alternarMenu()" title="Contraer menú">
+          <i class="bi bi-list"></i>
+        </button>
+
+        <div class="module-heading">
+          <i class="bi bi-chat-dots-fill"></i>
+          <h2>{{ moduloActual }}</h2>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- ESTADO WHATSAPP -->
+        <div class="whatsapp-status">
+          <i class="bi bi-whatsapp"></i>
+          <span>WhatsApp: Conectado</span>
+        </div>
+
+        <!-- NOTIFICACIONES -->
+        <button class="notification-button" title="Notificaciones">
+          <i class="bi bi-bell-fill"></i>
+          <span class="notification-count">3</span>
+        </button>
+
+        <!-- PERFIL -->
+        <div class="profile-container">
+          <button class="profile-button" (click)="mostrarPerfil = !mostrarPerfil">
+            <div class="profile-avatar">
+              <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="profile-data">
+              <strong>
+                {{ usuarioLogueado?.nombres }}
+                {{ usuarioLogueado?.apellidos }}
+              </strong>
+
+              <small>{{ usuarioLogueado?.rol }}</small>
+            </div>
+
+            <i class="bi bi-chevron-down"></i>
+          </button>
+
+          <div class="profile-dropdown" *ngIf="mostrarPerfil">
+            <button (click)="cerrarSesion()">
+              <i class="bi bi-box-arrow-right"></i>
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA DONDE SE CARGAN LOS MÓDULOS -->
+    <main class="content-container">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+      <span> © 2026 SEGUROS CRM. Todos los derechos reservados. </span>
+
+      <span> Sistema de Gestión de Clientes y Seguros </span>
+    </footer>
+  </div>
+</div>

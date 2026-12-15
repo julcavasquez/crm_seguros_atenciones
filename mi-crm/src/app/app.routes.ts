@@ -1,73 +1,82 @@
 import { Routes } from '@angular/router';
 
-import { Login } from './features/auth/login/login';
+import { Login } from './pages/auth/login/login';
+import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
+import Module from 'module';
+import { Modulo } from './pages/modulo/modulo';
+import { RegistroUsuario } from './pages/usuarios/registro-usuario/registro-usuario';
+import { UsuariosComponent } from './pages/usuarios/usuarios';
 //import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 //import { authGuard } from './core/guards/auth.guard';
 //import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
-  // Primera pantalla: Login
   {
     path: 'login',
     component: Login,
   },
 
-  // Área privada del sistema
-  /*   {
-    path: '',
-    component: MainLayoutComponent,
-    canActivate: [authGuard],
+  {
+    path: 'dashboard',
+    component: DashboardLayout,
     children: [
       {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        path: '',
+        redirectTo: 'inicio',
+        pathMatch: 'full',
+      },
+
+      {
+        path: 'inicio',
+        component: Modulo,
+        data: { titulo: 'Dashboard' },
       },
 
       {
         path: 'clientes',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['ADMIN', 'SUPERVISOR', 'TRABAJADOR'],
-        },
-        loadComponent: () =>
-          import('./features/clientes/pages/clientes-lista/clientes-lista.component').then(
-            (m) => m.ClientesListaComponent,
-          ),
+        component: Modulo,
+        data: { titulo: 'Clientes' },
       },
 
       {
         path: 'atenciones',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['ADMIN', 'SUPERVISOR', 'TRABAJADOR'],
-        },
-        loadComponent: () =>
-          import('./features/atenciones/pages/atenciones-lista/atenciones-lista.component').then(
-            (m) => m.AtencionesListaComponent,
-          ),
+        component: Modulo,
+        data: { titulo: 'Atenciones' },
+      },
+
+      {
+        path: 'seguros',
+        component: Modulo,
+        data: { titulo: 'Seguros' },
+      },
+
+      {
+        path: 'reportes',
+        component: Modulo,
+        data: { titulo: 'Reportes' },
       },
 
       {
         path: 'usuarios',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['ADMIN'],
-        },
-        loadComponent: () =>
-          import('./features/usuarios/usuarios.component').then((m) => m.UsuariosComponent),
+        component: UsuariosComponent,
+        data: { titulo: 'Usuarios' },
       },
 
       {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full',
+        path: 'configuracion',
+        component: Modulo,
+        data: { titulo: 'Configuración' },
       },
     ],
-  }, */
+  },
 
-  // Ruta desconocida
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+
   {
     path: '**',
     redirectTo: 'login',

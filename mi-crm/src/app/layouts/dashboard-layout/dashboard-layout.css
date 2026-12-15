@@ -1,0 +1,422 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* CONTENEDOR GENERAL */
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f0f3fa;
+  color: #172b4d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 205px;
+  min-width: 205px;
+  background: linear-gradient(180deg, #073b79, #06427f);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition:
+    width 0.25s ease,
+    min-width 0.25s ease;
+  overflow: hidden;
+}
+
+.sidebar.collapsed {
+  width: 75px;
+  min-width: 75px;
+}
+
+/* LOGO */
+
+.brand {
+  min-height: 185px;
+  padding: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-bottom: 1px solid #ffffff20;
+}
+
+.brand-icon {
+  width: 75px;
+  height: 75px;
+  border: 4px solid white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  margin-bottom: 10px;
+}
+
+.brand-text h4 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0;
+  color: white;
+}
+
+.brand-text h4 span {
+  color: #ffce24;
+}
+
+.brand-text small {
+  display: block;
+  font-size: 13px;
+  line-height: 19px;
+  margin-top: 5px;
+}
+
+/* MENÚ */
+
+.sidebar-menu {
+  padding: 15px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.menu-item i {
+  font-size: 22px;
+  min-width: 27px;
+  text-align: center;
+}
+
+.menu-item:hover {
+  background: #ffffff20;
+}
+
+.menu-item.active {
+  background: #0864e8;
+  box-shadow: 0 3px 10px #001f4d40;
+}
+
+/* PUBLICIDAD SIDEBAR */
+
+.sidebar-advertising {
+  margin-top: auto;
+  padding: 15px 10px;
+  text-align: center;
+  border-top: 1px solid #ffffff20;
+}
+
+.sidebar-advertising h3 {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.sidebar-advertising i {
+  display: block;
+  font-size: 65px;
+  color: #c9e1ff;
+  margin: 12px 0;
+}
+
+.sidebar-advertising small {
+  font-size: 11px;
+  color: #dceaff;
+}
+
+.sidebar-version {
+  text-align: center;
+  padding: 10px 5px;
+  font-size: 10px;
+  color: #bcd4f2;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.main-container {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOPBAR */
+
+.topbar {
+  min-height: 80px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 25px;
+  border-bottom: 1px solid #e5eaf2;
+  gap: 15px;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.toggle-button {
+  border: none;
+  background: transparent;
+  color: #073b79;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.module-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.module-heading > i {
+  font-size: 37px;
+  color: #0864df;
+}
+
+.module-heading h2 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 800;
+  color: #092c60;
+}
+
+/* WHATSAPP */
+
+.whatsapp-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #e2f8ed;
+  border: 1px solid #b6e9cf;
+  color: #087b46;
+  padding: 10px 16px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.whatsapp-status i {
+  font-size: 20px;
+}
+
+/* NOTIFICACIONES */
+
+.notification-button {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #092c60;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.notification-count {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ed233b;
+  color: white;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* PERFIL */
+
+.profile-container {
+  position: relative;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #142c53;
+  text-align: left;
+}
+
+.profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e7effb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 29px;
+  color: #1764bc;
+}
+
+.profile-data strong {
+  display: block;
+  font-size: 14px;
+}
+
+.profile-data small {
+  display: block;
+  font-size: 12px;
+  color: #69778b;
+  margin-top: 3px;
+}
+
+.profile-dropdown {
+  position: absolute;
+  right: 0;
+  top: 58px;
+  min-width: 170px;
+  padding: 7px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 5px 20px #00000018;
+  border-radius: 9px;
+  z-index: 100;
+}
+
+.profile-dropdown button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 12px;
+  text-align: left;
+  color: #dc3545;
+  cursor: pointer;
+}
+
+.profile-dropdown button:hover {
+  background: #f8f1f1;
+}
+
+/* ÁREA DE MÓDULOS */
+
+.content-container {
+  flex: 1;
+  min-width: 0;
+  padding: 22px;
+  background: #f0f3fa;
+}
+
+/* FOOTER */
+
+.main-footer {
+  min-height: 48px;
+  background: white;
+  border-top: 1px solid #e5eaf2;
+  padding: 13px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #8490a2;
+  font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .topbar {
+    padding: 10px 15px;
+  }
+
+  .topbar-right {
+    gap: 12px;
+  }
+
+  .whatsapp-status span {
+    display: none;
+  }
+
+  .module-heading h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 75px;
+    min-width: 75px;
+  }
+
+  .sidebar .brand {
+    min-height: 100px;
+  }
+
+  .sidebar .brand-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 27px;
+  }
+
+  .sidebar .brand-text,
+  .sidebar .menu-item span,
+  .sidebar .sidebar-advertising,
+  .sidebar .sidebar-version {
+    display: none;
+  }
+
+  .sidebar .menu-item {
+    justify-content: center;
+    padding: 10px 5px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .profile-data {
+    display: none;
+  }
+
+  .content-container {
+    padding: 12px;
+  }
+
+  .main-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}

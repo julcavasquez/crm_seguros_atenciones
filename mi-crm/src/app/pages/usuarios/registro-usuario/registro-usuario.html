@@ -1,0 +1,231 @@
+<div class="usuarios-container">
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+    <div>
+      <h2>Registro de Usuarios</h2>
+      <p>Administra los usuarios que tendrán acceso al sistema.</p>
+    </div>
+
+    <button class="btn-back" type="button" (click)="cancelar.emit()">
+      <i class="bi bi-arrow-left"></i>
+      Volver
+    </button>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="header-icon">
+        <i class="bi bi-person-plus-fill"></i>
+      </div>
+
+      <div>
+        <h5>Información del usuario</h5>
+        <small>Completa los datos para registrar un nuevo usuario.</small>
+      </div>
+    </div>
+
+    <form [formGroup]="formulario" (ngSubmit)="registrarUsuario()">
+      <!-- DATOS PERSONALES -->
+      <div class="section-title">
+        <i class="bi bi-person-vcard"></i>
+        Datos personales
+      </div>
+
+      <div class="row g-3">
+        <!-- NOMBRES -->
+        <div class="col-md-6">
+          <label class="form-label"> Nombres <span>*</span> </label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="nombres"
+            placeholder="Ingrese los nombres"
+          />
+
+          <small class="error" *ngIf="f['nombres'].touched && f['nombres'].invalid">
+            Los nombres son obligatorios.
+          </small>
+        </div>
+
+        <!-- APELLIDOS -->
+        <div class="col-md-6">
+          <label class="form-label"> Apellidos <span>*</span> </label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="apellidos"
+            placeholder="Ingrese los apellidos"
+          />
+
+          <small class="error" *ngIf="f['apellidos'].touched && f['apellidos'].invalid">
+            Los apellidos son obligatorios.
+          </small>
+        </div>
+
+        <!-- USUARIO -->
+        <div class="col-md-6">
+          <label class="form-label"> Nombre de usuario <span>*</span> </label>
+
+          <div class="input-icon">
+            <i class="bi bi-person"></i>
+
+            <input
+              type="text"
+              class="form-control"
+              formControlName="usuario"
+              placeholder="Ejemplo: maria.lopez"
+            />
+          </div>
+
+          <small class="error" *ngIf="f['usuario'].touched && f['usuario'].invalid">
+            Ingresa un usuario de mínimo 4 caracteres.
+          </small>
+        </div>
+
+        <!-- CORREO -->
+        <div class="col-md-6">
+          <label class="form-label">Correo electrónico</label>
+
+          <div class="input-icon">
+            <i class="bi bi-envelope"></i>
+
+            <input
+              type="email"
+              class="form-control"
+              formControlName="correo"
+              placeholder="correo@ejemplo.com"
+            />
+          </div>
+
+          <small class="error" *ngIf="f['correo'].touched && f['correo'].hasError('email')">
+            Ingresa un correo válido.
+          </small>
+        </div>
+
+        <!-- TELEFONO -->
+        <div class="col-md-6">
+          <label class="form-label">Teléfono</label>
+
+          <div class="input-icon">
+            <i class="bi bi-telephone"></i>
+
+            <input
+              type="tel"
+              class="form-control"
+              formControlName="telefono"
+              placeholder="Ingrese el teléfono"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCESO AL SISTEMA -->
+      <div class="section-title mt-4">
+        <i class="bi bi-shield-lock"></i>
+        Acceso al sistema
+      </div>
+
+      <div class="row g-3">
+        <!-- ROL -->
+        <div class="col-md-6">
+          <label class="form-label"> Rol del usuario <span>*</span> </label>
+
+          <select class="form-select" formControlName="rol">
+            <option value="ADMINISTRADOR">Administrador</option>
+            <option value="SUPERVISOR">Supervisor</option>
+            <option value="TRABAJADOR">Trabajador</option>
+          </select>
+
+          <small class="help-text"> El rol determina las opciones disponibles en el menú. </small>
+        </div>
+
+        <!-- ESTADO -->
+        <div class="col-md-6">
+          <label class="form-label"> Estado <span>*</span> </label>
+
+          <select class="form-select" formControlName="estado">
+            <option value="ACTIVO">Activo</option>
+            <option value="INACTIVO">Inactivo</option>
+          </select>
+        </div>
+
+        <!-- PIN -->
+        <div class="col-md-6">
+          <label class="form-label"> PIN de acceso <span>*</span> </label>
+
+          <div class="input-icon">
+            <i class="bi bi-lock"></i>
+
+            <input
+              [type]="mostrarPin ? 'text' : 'password'"
+              class="form-control"
+              formControlName="pin"
+              placeholder="Ingrese 6 dígitos"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="new-password"
+            />
+
+            <button type="button" class="eye-button" (click)="mostrarPin = !mostrarPin">
+              <i [class]="mostrarPin ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+
+          <small class="error" *ngIf="f['pin'].touched && f['pin'].invalid">
+            El PIN debe contener exactamente 6 dígitos.
+          </small>
+        </div>
+
+        <!-- CONFIRMAR PIN -->
+        <div class="col-md-6">
+          <label class="form-label"> Confirmar PIN <span>*</span> </label>
+
+          <div class="input-icon">
+            <i class="bi bi-lock-fill"></i>
+
+            <input
+              [type]="mostrarConfirmarPin ? 'text' : 'password'"
+              class="form-control"
+              formControlName="confirmarPin"
+              placeholder="Repita el PIN"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="new-password"
+            />
+
+            <button
+              type="button"
+              class="eye-button"
+              (click)="mostrarConfirmarPin = !mostrarConfirmarPin"
+            >
+              <i [class]="mostrarConfirmarPin ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+
+          <small
+            class="error"
+            *ngIf="formulario.hasError('pinNoCoincide') && f['confirmarPin'].touched"
+          >
+            Los PIN ingresados no coinciden.
+          </small>
+        </div>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="cancelar.emit()">
+          <i class="bi bi-x-circle"></i>
+          Limpiar
+        </button>
+
+        <button type="submit" class="btn-save">
+          <i class="bi bi-floppy"></i>
+          Registrar usuario
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
