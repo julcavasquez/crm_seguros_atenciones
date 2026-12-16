@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -9,6 +9,7 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { RolUsuario } from '../../../core/models/usuario.model';
+import { UsuarioService } from '../../../services/usuarios';
 
 @Component({
   selector: 'app-registro-usuario',
@@ -18,6 +19,8 @@ import { RolUsuario } from '../../../core/models/usuario.model';
   templateUrl: './registro-usuario.html',
 })
 export class RegistroUsuario {
+  private usuarioService = inject(UsuarioService);
+
   @Output() cancelar = new EventEmitter<void>();
   @Output() registrado = new EventEmitter<void>();
   formulario: FormGroup;
@@ -35,7 +38,7 @@ export class RegistroUsuario {
 
         apellidos: ['', [Validators.required, Validators.maxLength(100)]],
 
-        correo: ['', [Validators.email, Validators.maxLength(150)]],
+        correo: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
 
         telefono: ['', [Validators.maxLength(20)]],
 
@@ -69,32 +72,66 @@ export class RegistroUsuario {
   get f() {
     return this.formulario.controls;
   }
-
+  cargando = false;
   registrarUsuario(): void {
-    this.enviado = true;
-
+    // 1. Validar formulario
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
 
-    const datos = this.formulario.value;
+    // 2. Obtener valores del formulario
+    const valores = this.formulario.getRawValue();
 
-    // Datos que enviaremos a la API
-    const nuevoUsuario = {
-      usuario: datos.usuario.trim(),
-      nombres: datos.nombres.trim(),
-      apellidos: datos.apellidos.trim(),
-      correo: datos.correo?.trim() || null,
-      telefono: datos.telefono?.trim() || null,
-      rol: datos.rol,
-      pin: datos.pin,
-      estado: datos.estado,
+    // 3. Preparar datos para el backend
+    const datos = {
+      usuario: valores.usuario.trim(),
+      nombres: valores.nombres.trim(),
+      apellidos: valores.apellidos.trim(),
+      correo: valores.correo?.trim() || null,
+      telefono: valores.telefono?.trim() || null,
+      rol: valores.rol,
+      pin: valores.pin,
+      estado: valores.estado,
     };
 
-    console.log('Usuario para registrar:', nuevoUsuario);
+    // 4. Activar indicador de carga
+    this.cargando = true;
 
-    // Aquí conectaremos el servicio HTTP de Node.js.
+    // 5. Enviar petición POST
+    this.usuarioService.crearUsuario(datos).subscribe({
+      next: (respuesta) => {
+        this.cargando = false;
+
+        if (respuesta.success) {
+          alert(respuesta.message);
+
+          // Regresar al listado de usuarios
+          this.registrado.emit();
+        }
+      },
+
+      error: (error) => {
+        this.cargando = false;
+
+        // Usuario o correo duplicado
+        if (error.status === 409) {
+          const campo = error.error?.field;
+
+          if (campo === 'usuario' || campo === 'correo') {
+            this.formulario.get(campo)?.setErrors({
+              ...this.formulario.get(campo)?.errors,
+              duplicado: true,
+            });
+          }
+
+          alert(error.error.message);
+          return;
+        }
+
+        alert(error.error?.message || 'Error al comunicarse con el servidor.');
+      },
+    });
   }
 
   limpiarFormulario(): void {

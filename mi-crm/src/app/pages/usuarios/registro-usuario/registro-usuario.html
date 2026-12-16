@@ -87,7 +87,7 @@
 
         <!-- CORREO -->
         <div class="col-md-6">
-          <label class="form-label">Correo electrónico</label>
+          <label class="form-label">Correo electrónico <span>*</span></label>
 
           <div class="input-icon">
             <i class="bi bi-envelope"></i>
@@ -102,6 +102,10 @@
 
           <small class="error" *ngIf="f['correo'].touched && f['correo'].hasError('email')">
             Ingresa un correo válido.
+          </small>
+
+          <small class="error" *ngIf="f['correo'].touched && f['correo'].invalid">
+            El correo es obligatorio.
           </small>
         </div>
 
@@ -221,9 +225,19 @@
           Limpiar
         </button>
 
-        <button type="submit" class="btn-save">
-          <i class="bi bi-floppy"></i>
-          Registrar usuario
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="registrarUsuario()"
+          [disabled]="cargando || formulario.invalid"
+        >
+          @if (cargando) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Registrando...
+          } @else {
+            <i class="bi bi-person-plus me-2"></i>
+            Registrar usuario
+          }
         </button>
       </div>
     </form>
