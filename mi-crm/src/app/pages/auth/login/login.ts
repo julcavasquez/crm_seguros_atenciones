@@ -1,8 +1,11 @@
-import { Component, ElementRef, inject, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, QueryList, ViewChildren } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms'; // 1. Agrega esta importación
 import { MenuItem, Usuario, RolUsuario } from '../../../core/models/usuario.model';
 import { AuthService } from '../../../services/auth';
+import Swal from 'sweetalert2';
+import { finalize, timeout } from 'rxjs';
+
 export const ROLES_USUARIO = {
   ADMINISTRADOR: 'ADMINISTRADOR',
   SUPERVISOR: 'SUPERVISOR',
@@ -17,6 +20,7 @@ export const ESTADO_USUARIO = {
 
 @Component({
   imports: [FormsModule],
+  standalone:true,
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -26,7 +30,7 @@ export class Login {
   pinInputs!: QueryList<ElementRef<HTMLInputElement>>;
   // Iniciar sesión
   private authService = inject(AuthService);
-
+private cdr = inject(ChangeDetectorRef);
   usuario = '';
 
   pin: string[] = ['', '', '', '', '', ''];
@@ -162,16 +166,26 @@ export class Login {
 
   iniciarSesion(): void {
     this.error = '';
+    
     console.log('1. Se ejecutó iniciarSesion');
     const pinCompleto = this.pin.join('');
 
     if (!this.usuario.trim() || pinCompleto.length !== 6) {
+      this.cargando = false;
       this.error = 'Ingrese su usuario y PIN de 6 dígitos.';
+        Swal.fire({
+      icon: 'warning',
+      title: 'Datos incompletos',
+      text: 'Ingrese su usuario y los 6 dígitos de su PIN.',
+      confirmButtonText: 'Entendido',
+      confirmButtonColor: '#2563eb',
+    });
+
       return;
     }
 
     console.log('3. Credenciales ingresadas:', this.formularioLogin.usuario);
-    this.cargando = true;
+  
     console.log('4. Llamando al servicio AuthService');
 
     const credenciales = {
@@ -179,7 +193,25 @@ export class Login {
       pin: pinCompleto,
     };
 
-    this.authService.login(credenciales).subscribe({
+      this.cargando = true;
+  this.cdr.detectChanges();
+
+  const tiempoInicio = Date.now();
+
+    this.authService.login(credenciales)
+    .pipe(
+       timeout(50000),
+  finalize(() => {
+    const tiempoTranscurrido = Date.now() - tiempoInicio;
+      const tiempoRestante = Math.max(0, 800 - tiempoTranscurrido);
+
+      setTimeout(() => {
+        this.cargando = false;
+        this.cdr.detectChanges();
+      }, tiempoRestante);
+
+  })
+    ).subscribe({
       next: (respuesta) => {
         this.cargando = false;
         console.log('5. Respuesta del backend:', respuesta);
@@ -187,7 +219,16 @@ export class Login {
         console.log(respuesta);
         switch (respuesta.usuario.rol) {
           case 'ADMINISTRADOR':
-            this.router
+             Swal.fire({
+        icon: 'success',
+        title: '¡Bienvenido!',
+        text: `Hola, ${respuesta.usuario.nombres}. Has iniciado sesión correctamente.`,
+        timer: 1800,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        allowOutsideClick: false,
+      }).then(() => {
+         this.router
               .navigate(['/admin'])
               .then((navegacionExitosa) => {
                 console.log('¿Navegación exitosa?', navegacionExitosa);
@@ -196,6 +237,8 @@ export class Login {
               .catch((error) => {
                 console.error('Error de navegación:', error);
               });
+      });
+           
             break;
 
           case 'SUPERVISOR':
@@ -212,10 +255,22 @@ export class Login {
         }
       },
 
-      error: (error) => {
-        this.cargando = false;
+      error: (error) => {        
+        console.error(error);
 
-        this.error = error.error?.message || 'No se pudo iniciar sesión.';
+    const mensaje = error.name === 'TimeoutError'
+      ? 'El servidor está tardando demasiado en responder.'
+      : error.status === 0
+        ? 'No se pudo conectar con el servidor.'
+        : error.error?.message || 'Error al iniciar sesión.';
+
+    Swal.fire({
+      icon: 'error',
+      title: 'No se pudo iniciar sesión',
+      text: mensaje,
+      confirmButtonText: 'Intentar nuevamente',
+    });
+      
       },
     });
   }
