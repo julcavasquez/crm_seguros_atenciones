@@ -23,7 +23,8 @@ export interface MenuItem {
 }
 
 export interface UsuarioResponse {
-  success: boolean;
   message: string;
-  data: Usuario[];
+  success: boolean;
+  total: number;
+  usuarios: Usuario[];
 }

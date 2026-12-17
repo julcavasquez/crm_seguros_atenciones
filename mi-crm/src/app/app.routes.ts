@@ -1,72 +1,73 @@
 import { Routes } from '@angular/router';
-
-import { Login } from './pages/auth/login/login';
-import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
-import Module from 'module';
-import { Modulo } from './pages/modulo/modulo';
-import { RegistroUsuario } from './pages/usuarios/registro-usuario/registro-usuario';
-import { UsuariosComponent } from './pages/usuarios/usuarios';
-//import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
-
-//import { authGuard } from './core/guards/auth.guard';
-//import { roleGuard } from './core/guards/role.guard';
+import { rolGuard } from './core/guards/rol.guard';
+import { loginGuard } from './core/guards/login.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: Login,
+    canActivate: [loginGuard],
+    loadComponent: () => import('./pages/auth/login/login').then((m) => m.Login),
   },
 
+  // ADMINISTRADOR
   {
-    path: 'dashboard',
-    component: DashboardLayout,
+    path: 'admin',
+    canActivate: [rolGuard(['ADMINISTRADOR'])],
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout),
     children: [
       {
         path: '',
-        redirectTo: 'inicio',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
       },
-
       {
-        path: 'inicio',
-        component: Modulo,
-        data: { titulo: 'Dashboard' },
+        path: 'dashboard',
+        loadComponent: () => import('./pages/modulo/modulo').then((m) => m.Modulo),
       },
-
-      {
-        path: 'clientes',
-        component: Modulo,
-        data: { titulo: 'Clientes' },
-      },
-
-      {
-        path: 'atenciones',
-        component: Modulo,
-        data: { titulo: 'Atenciones' },
-      },
-
-      {
-        path: 'seguros',
-        component: Modulo,
-        data: { titulo: 'Seguros' },
-      },
-
-      {
-        path: 'reportes',
-        component: Modulo,
-        data: { titulo: 'Reportes' },
-      },
-
       {
         path: 'usuarios',
-        component: UsuariosComponent,
-        data: { titulo: 'Usuarios' },
+        loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.UsuariosComponent),
       },
+    ],
+  },
 
+  // SUPERVISOR
+  {
+    path: 'supervisor',
+    canActivate: [rolGuard(['SUPERVISOR'])],
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout),
+
+    children: [
       {
-        path: 'configuracion',
-        component: Modulo,
-        data: { titulo: 'Configuración' },
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/modulo/modulo').then((m) => m.Modulo),
+      },
+    ],
+  },
+
+  // TRABAJADOR
+  {
+    path: 'trabajador',
+    canActivate: [rolGuard(['TRABAJADOR'])],
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout),
+
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/modulo/modulo').then((m) => m.Modulo),
       },
     ],
   },

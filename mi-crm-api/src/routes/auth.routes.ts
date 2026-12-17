@@ -1,12 +1,8 @@
-import { Router } from 'express';
+import { Router } from "express";
+import { AuthController } from "../controllers/auth.controller.js";
 
 const router = Router();
 
-router.post('/login', (_req, res) => {
-  res.status(501).json({
-    success: false,
-    message: 'Módulo de autenticación pendiente de implementación'
-  });
-});
+router.post("/login", AuthController.login);
 
 export default router;

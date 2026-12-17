@@ -6,7 +6,7 @@
 
 @if (vistaActual === 'LISTADO') {
   <!-- VISTA DE LISTADO -->
-  <div class="usuarios-container" *ngIf="vistaActual === 'LISTADO'">
+  <div class="usuarios-container">
     <!-- ENCABEZADO -->
     <div class="page-header">
       <div>
@@ -133,8 +133,8 @@
           </thead>
 
           <tbody>
-            <tr *ngFor="let usuario of usuariosFiltrados">
-              <td>#{{ usuario.id }}</td>
+            <tr *ngFor="let usuario of usuariosFiltrados; let i = index">
+              <td>#{{ i + 1 }}</td>
 
               <td>
                 <div class="user-cell">

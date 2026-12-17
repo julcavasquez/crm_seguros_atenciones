@@ -1,10 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { UsuarioService } from '../../services/usuarios';
 import { Usuario } from '../../core/models/usuario.model';
 import { RegistroUsuario } from '../usuarios/registro-usuario/registro-usuario';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-usuarios',
@@ -15,7 +16,7 @@ import { RegistroUsuario } from '../usuarios/registro-usuario/registro-usuario';
 })
 export class UsuariosComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
-
+  private cdr = inject(ChangeDetectorRef);
   usuarios: Usuario[] = [];
 
   busqueda = '';
@@ -28,6 +29,7 @@ export class UsuariosComponent implements OnInit {
   mensajeError = '';
 
   ngOnInit(): void {
+    console.log('Componente Usuarios iniciado');
     this.cargarUsuarios();
   }
 
@@ -35,20 +37,33 @@ export class UsuariosComponent implements OnInit {
     this.cargando = true;
     this.mensajeError = '';
 
-    this.usuarioService.listarUsuarios().subscribe({
-      next: (respuesta) => {
-        this.usuarios = respuesta.data ?? [];
-        this.cargando = false;
-      },
+    this.usuarioService
+      .listarUsuarios()
+      .pipe(
+        finalize(() => {
+          this.cargando = false;
+          console.log('Petición finalizada');
+        }),
+      )
+      .subscribe({
+        next: (respuesta) => {
+          this.usuarios = [...(respuesta.usuarios ?? [])];
+          this.cargando = false;
+          console.log(respuesta.usuarios);
+          console.log('1. Usuarios recibidos:', this.usuarios);
+          console.log('2. Usuarios filtrados:', this.usuariosFiltrados);
+          console.log('3. Total:', this.usuariosFiltrados.length);
+          this.cdr.detectChanges();
+        },
 
-      error: (error) => {
-        console.error('Error al cargar usuarios:', error);
+        error: (error) => {
+          console.error('Error al cargar usuarios:', error);
 
-        this.mensajeError = error.error?.message || 'No se pudieron cargar los usuarios.';
+          this.mensajeError = error.error?.message || 'No se pudieron cargar los usuarios.';
 
-        this.cargando = false;
-      },
-    });
+          this.cargando = false;
+        },
+      });
   }
 
   get usuariosFiltrados(): Usuario[] {
@@ -57,9 +72,9 @@ export class UsuariosComponent implements OnInit {
     return this.usuarios.filter((usuario) => {
       const coincideBusqueda =
         !texto ||
-        usuario.usuario.toLowerCase().includes(texto) ||
-        usuario.nombres.toLowerCase().includes(texto) ||
-        usuario.apellidos.toLowerCase().includes(texto) ||
+        (usuario.usuario ?? '').toLowerCase().includes(texto) ||
+        (usuario.nombres ?? '').toLowerCase().includes(texto) ||
+        (usuario.apellidos ?? '').toLowerCase().includes(texto) ||
         (usuario.correo ?? '').toLowerCase().includes(texto);
 
       const coincideRol = !this.filtroRol || usuario.rol === this.filtroRol;

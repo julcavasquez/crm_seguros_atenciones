@@ -3,6 +3,7 @@ import { MenuItem, RolUsuario, Usuario } from '../../core/models/usuario.model';
 import { NavigationEnd, Router, RouterModule, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs';
+import { AuthService } from '../../services/auth';
 
 @Component({
   standalone: true,
@@ -13,18 +14,15 @@ import { filter } from 'rxjs';
 })
 export class DashboardLayout implements OnInit {
   usuarioLogueado: Usuario | null = null;
-
   menuActual: MenuItem[] = [];
 
   moduloActual = 'Dashboard';
-
   menuColapsado = false;
-
   mostrarPerfil = false;
 
   private menus: Record<RolUsuario, MenuItem[]> = {
     ADMINISTRADOR: [
-      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'inicio' },
+      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'dashboard' },
       { nombre: 'Clientes', icono: 'bi-people-fill', ruta: 'clientes' },
       { nombre: 'Atenciones', icono: 'bi-chat-dots-fill', ruta: 'atenciones' },
       { nombre: 'Seguros', icono: 'bi-shield-fill-check', ruta: 'seguros' },
@@ -34,7 +32,7 @@ export class DashboardLayout implements OnInit {
     ],
 
     SUPERVISOR: [
-      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'inicio' },
+      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'dashboard' },
       { nombre: 'Clientes', icono: 'bi-people-fill', ruta: 'clientes' },
       { nombre: 'Atenciones', icono: 'bi-chat-dots-fill', ruta: 'atenciones' },
       { nombre: 'Seguros', icono: 'bi-shield-fill-check', ruta: 'seguros' },
@@ -42,46 +40,48 @@ export class DashboardLayout implements OnInit {
     ],
 
     TRABAJADOR: [
-      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'inicio' },
+      { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'dashboard' },
       { nombre: 'Clientes', icono: 'bi-people-fill', ruta: 'clientes' },
       { nombre: 'Atenciones', icono: 'bi-chat-dots-fill', ruta: 'atenciones' },
       { nombre: 'Seguros', icono: 'bi-shield-fill-check', ruta: 'seguros' },
     ],
   };
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+  ) {}
 
   ngOnInit(): void {
-    const usuarioGuardado = sessionStorage.getItem('usuario');
+    // Obtener usuario desde AuthService
+    this.usuarioLogueado = this.authService.obtenerUsuario() as Usuario | null;
 
-    if (!usuarioGuardado) {
+    if (!this.usuarioLogueado) {
       this.router.navigate(['/login']);
       return;
     }
 
-    try {
-      this.usuarioLogueado = JSON.parse(usuarioGuardado);
+    // Cargar menú según el rol
+    this.menuActual = this.menus[this.usuarioLogueado.rol] ?? [];
 
-      if (!this.usuarioLogueado) {
-        this.router.navigate(['/login']);
-        return;
-      }
+    this.actualizarTitulo();
 
-      this.menuActual = this.menus[this.usuarioLogueado.rol] ?? [];
-
-      this.actualizarTitulo();
-
-      this.router.events
-        .pipe(filter((event) => event instanceof NavigationEnd))
-        .subscribe(() => this.actualizarTitulo());
-    } catch {
-      sessionStorage.removeItem('usuario');
-      this.router.navigate(['/login']);
-    }
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.actualizarTitulo());
   }
 
   navegar(menu: MenuItem): void {
-    this.router.navigate(['/dashboard', menu.ruta]);
+    const rutasPorRol: Record<RolUsuario, string> = {
+      ADMINISTRADOR: 'admin',
+      SUPERVISOR: 'supervisor',
+      TRABAJADOR: 'trabajador',
+    };
+
+    const rutaBase = rutasPorRol[this.usuarioLogueado!.rol];
+
+    this.router.navigate([`/${rutaBase}`, menu.ruta]);
+
     this.mostrarPerfil = false;
   }
 
@@ -98,7 +98,7 @@ export class DashboardLayout implements OnInit {
   }
 
   cerrarSesion(): void {
-    sessionStorage.removeItem('usuario');
+    this.authService.cerrarSesion();
     this.router.navigate(['/login']);
   }
 }

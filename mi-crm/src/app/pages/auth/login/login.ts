@@ -1,7 +1,8 @@
-import { Component, ElementRef, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, inject, QueryList, ViewChildren } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms'; // 1. Agrega esta importación
 import { MenuItem, Usuario, RolUsuario } from '../../../core/models/usuario.model';
+import { AuthService } from '../../../services/auth';
 export const ROLES_USUARIO = {
   ADMINISTRADOR: 'ADMINISTRADOR',
   SUPERVISOR: 'SUPERVISOR',
@@ -23,6 +24,8 @@ export const ESTADO_USUARIO = {
 export class Login {
   @ViewChildren('pinInput')
   pinInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  // Iniciar sesión
+  private authService = inject(AuthService);
 
   usuario = '';
 
@@ -150,54 +153,70 @@ export class Login {
   menuActual: MenuItem[] = [];
   moduloActual = 'Dashboard';
 
-  // Iniciar sesión
+  error = '';
+
+  formularioLogin = {
+    usuario: '',
+    pin: '',
+  };
+
   iniciarSesion(): void {
-    this.mensajeError = '';
+    this.error = '';
+    console.log('1. Se ejecutó iniciarSesion');
+    const pinCompleto = this.pin.join('');
 
-    if (!this.usuario.trim()) {
-      this.mensajeError = 'Ingrese su usuario.';
+    if (!this.usuario.trim() || pinCompleto.length !== 6) {
+      this.error = 'Ingrese su usuario y PIN de 6 dígitos.';
       return;
     }
 
-    if (this.pinCompleto.length !== 6) {
-      this.mensajeError = 'Ingrese los 6 dígitos de su PIN.';
-      return;
-    }
-
+    console.log('3. Credenciales ingresadas:', this.formularioLogin.usuario);
     this.cargando = true;
+    console.log('4. Llamando al servicio AuthService');
 
-    /*
-      AQUÍ CONECTAREMOS EL AUTHSERVICE.
+    const credenciales = {
+      usuario: this.usuario.trim(),
+      pin: pinCompleto,
+    };
 
-      El backend Node.js verificará:
-      1. Usuario.
-      2. PIN mediante bcrypt.
-      3. Estado del usuario.
-      4. Rol y permisos.
-      5. Generación del token JWT.
+    this.authService.login(credenciales).subscribe({
+      next: (respuesta) => {
+        this.cargando = false;
+        console.log('5. Respuesta del backend:', respuesta);
+        // Redirigir según el rol
+        console.log(respuesta);
+        switch (respuesta.usuario.rol) {
+          case 'ADMINISTRADOR':
+            this.router
+              .navigate(['/admin'])
+              .then((navegacionExitosa) => {
+                console.log('¿Navegación exitosa?', navegacionExitosa);
+                console.log('URL actual:', this.router.url);
+              })
+              .catch((error) => {
+                console.error('Error de navegación:', error);
+              });
+            break;
 
-      No almacenar ni validar el PIN real
-      directamente en el frontend.
-    */
+          case 'SUPERVISOR':
+            this.router.navigate(['/supervisor']);
+            break;
 
-    const encontrado = this.usuarios.find(
-      (u) =>
-        u.usuario.toLowerCase() === this.usuario.trim().toLowerCase() &&
-        u.pin === this.pin.join(''),
-    );
+          case 'TRABAJADOR':
+            this.router.navigate(['/trabajador']);
+            break;
 
-    if (!encontrado) {
-      this.mensajeError = 'Usuario o PIN incorrecto.';
-      return;
-    }
-    const { pin, ...usuarioSesion } = encontrado;
+          default:
+            this.authService.cerrarSesion();
+            this.error = 'El rol del usuario no es válido.';
+        }
+      },
 
-    sessionStorage.setItem('usuario', JSON.stringify(usuarioSesion));
+      error: (error) => {
+        this.cargando = false;
 
-    this.router.navigate(['/dashboard/inicio']);
-
-    this.cargando = false;
-
-    this.mensajeError = 'El formulario está listo. Falta conectar el servicio de autenticación.';
+        this.error = error.error?.message || 'No se pudo iniciar sesión.';
+      },
+    });
   }
 }

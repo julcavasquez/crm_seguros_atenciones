@@ -1,6 +1,6 @@
 import pool from "../config/database.js";
 import bcrypt from "bcrypt";
-import { ResultSetHeader } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 
 export interface CrearUsuarioDTO {
   usuario: string;
@@ -11,6 +11,19 @@ export interface CrearUsuarioDTO {
   rol: "ADMINISTRADOR" | "SUPERVISOR" | "TRABAJADOR";
   pin: string;
   estado: "ACTIVO" | "INACTIVO" | "BLOQUEADO";
+}
+
+export interface UsuarioListado extends RowDataPacket {
+  id: number;
+  usuario: string;
+  nombres: string;
+  apellidos: string;
+  correo: string | null;
+  telefono: string | null;
+  rol: "ADMINISTRADOR" | "SUPERVISOR" | "TRABAJADOR";
+  estado: "ACTIVO" | "INACTIVO" | "BLOQUEADO";
+  ultimo_acceso: Date | null;
+  fecha_creacion: Date;
 }
 
 export class UsuarioModel {
@@ -57,6 +70,37 @@ export class UsuarioModel {
     } finally {
       // 5. Liberar conexión
       connection.release();
+    }
+  }
+  static async listarUsuarios(): Promise<UsuarioListado[]> {
+    let connection;
+
+    try {
+      connection = await pool.getConnection();
+
+      const [usuarios] = await connection.query<UsuarioListado[]>(`
+        SELECT
+          id,
+          usuario,
+          nombres,
+          apellidos,
+          correo,
+          telefono,
+          rol,
+          estado,
+          ultimo_acceso,
+          fecha_creacion
+        FROM usuarios
+        ORDER BY fecha_creacion DESC
+      `);
+
+      return usuarios;
+    } catch (error) {
+      throw error;
+    } finally {
+      if (connection) {
+        connection.release();
+      }
     }
   }
 }
