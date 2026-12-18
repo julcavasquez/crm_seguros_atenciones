@@ -24,8 +24,9 @@ export class DashboardLayout implements OnInit {
     ADMINISTRADOR: [
       { nombre: 'Dashboard', icono: 'bi-speedometer2', ruta: 'dashboard' },
       { nombre: 'Clientes', icono: 'bi-people-fill', ruta: 'clientes' },
-      { nombre: 'Atenciones', icono: 'bi-chat-dots-fill', ruta: 'atenciones' },
+      { nombre: 'Atenciones', icono: 'bi-chat-dots-fill', ruta: 'nueva-atencion' },
       { nombre: 'Seguros', icono: 'bi-shield-fill-check', ruta: 'seguros' },
+      { nombre: 'Seguimientos', icono: 'bi bi-calendar-check', ruta: 'seguimientos' },
       { nombre: 'Reportes', icono: 'bi-bar-chart-fill', ruta: 'reportes' },
       { nombre: 'Usuarios', icono: 'bi-person-gear', ruta: 'usuarios' },
       { nombre: 'Configuración', icono: 'bi-gear-fill', ruta: 'configuracion' },

@@ -1,0 +1,617 @@
+<div class="container-fluid nueva-atencion-container">
+  <!-- ENCABEZADO -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">Registrar nueva atención</h4>
+      <p class="text-muted mb-0">
+        Registra el contacto, identifica al cliente y documenta su solicitud.
+      </p>
+    </div>
+
+    <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+      <i class="bi bi-headset me-1"></i>
+      Nueva atención
+    </span>
+  </div>
+
+  <!-- MENSAJES -->
+  @if (mensajeError) {
+    <div class="alert alert-danger alert-dismissible fade show">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ mensajeError }}
+    </div>
+  }
+
+  @if (mensajeExito) {
+    <div class="alert alert-success">
+      <i class="bi bi-check-circle me-2"></i>
+      {{ mensajeExito }}
+    </div>
+  }
+
+  <!-- FILA SUPERIOR: CONTACTO Y CLIENTE -->
+  <div class="row g-3 mb-3">
+    <!-- 1. IDENTIFICAR CONTACTO -->
+    <div class="col-12 col-lg-6">
+      <div class="card card-form h-100">
+        <div class="card-header header-contacto">
+          <div class="d-flex align-items-center gap-3">
+            <div class="step-number">1</div>
+
+            <div>
+              <h6 class="mb-0 fw-bold">Identificar contacto</h6>
+              <small>Buscar por número de WhatsApp</small>
+            </div>
+
+            <div class="ms-auto whatsapp-icon">
+              <i class="bi bi-whatsapp"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <label class="form-label fw-semibold">
+            Número de WhatsApp <span class="text-danger">*</span>
+          </label>
+
+          <div class="input-group input-group-lg whatsapp-input">
+            <span class="input-group-text">
+              <i class="bi bi-whatsapp"></i>
+            </span>
+
+            <input
+              type="tel"
+              class="form-control"
+              placeholder="Ej. 987654321"
+              [(ngModel)]="telefono"
+              (keyup.enter)="buscarContacto()"
+              maxlength="15"
+            />
+
+            <button
+              class="btn btn-whatsapp"
+              type="button"
+              (click)="buscarContacto()"
+              [disabled]="buscando"
+            >
+              @if (buscando) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+                Buscando
+              } @else {
+                <i class="bi bi-search me-1"></i>
+                Buscar
+              }
+            </button>
+          </div>
+
+          <small class="text-muted d-block mt-2">
+            Ingresa el número desde el cual el cliente se comunicó.
+          </small>
+
+          <!-- CONTACTO ENCONTRADO -->
+          @if (contactoEncontrado && contactoSeleccionado) {
+            <div class="contacto-encontrado mt-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="contacto-avatar">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="flex-grow-1">
+                  <div class="fw-bold">
+                    {{ contactoSeleccionado.nombre || 'Contacto sin nombre' }}
+                  </div>
+
+                  <div class="numero-contacto">
+                    <i class="bi bi-whatsapp me-1"></i>
+                    {{ contactoSeleccionado.telefono_whatsapp }}
+                  </div>
+
+                  <small class="text-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Contacto registrado
+                  </small>
+                </div>
+
+                <span class="badge bg-success-subtle text-success"> Encontrado </span>
+              </div>
+            </div>
+          }
+
+          <!-- CONTACTO NUEVO -->
+          @if (mostrarRegistroContacto) {
+            <div class="contacto-nuevo mt-3">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-person-plus-fill text-success fs-5"></i>
+                <div>
+                  <div class="fw-bold">Nuevo contacto</div>
+                  <small class="text-muted"> Este número todavía no está registrado. </small>
+                </div>
+              </div>
+
+              <label class="form-label">
+                Nombre de quien escribe
+                <span class="text-muted">(opcional)</span>
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="contactoNombre"
+                placeholder="Ej. Carlos Pérez"
+              />
+
+              <div class="small text-muted mt-2">
+                <i class="bi bi-info-circle me-1"></i>
+                El contacto se registrará al guardar la atención.
+              </div>
+            </div>
+          }
+
+          @if (!contactoEncontrado && !mostrarRegistroContacto) {
+            <div class="estado-inicial mt-3">
+              <i class="bi bi-search"></i>
+              <span>Busca un número para identificar el contacto.</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. IDENTIFICAR CLIENTE -->
+    <div class="col-12 col-lg-6">
+      <div class="card card-form h-100">
+        <div class="card-header header-cliente">
+          <div class="d-flex align-items-center gap-3">
+            <div class="step-number step-cliente">2</div>
+
+            <div>
+              <h6 class="mb-0 fw-bold">Identificar cliente</h6>
+              <small>¿Para quién se solicita el seguro?</small>
+            </div>
+
+            <div class="ms-auto cliente-icon">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- CLIENTES RELACIONADOS -->
+          @if (contactoEncontrado && clientes.length > 0) {
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label fw-semibold mb-0"> Clientes relacionados </label>
+
+              <span class="badge bg-primary-subtle text-primary">
+                {{ clientes.length }} registrados
+              </span>
+            </div>
+
+            <div class="lista-clientes">
+              @for (cliente of clientes; track cliente.id) {
+                <button
+                  type="button"
+                  class="cliente-item"
+                  [class.cliente-seleccionado]="clienteSeleccionadoId === cliente.id"
+                  (click)="seleccionarCliente(cliente.id)"
+                >
+                  <div class="cliente-avatar">
+                    <i class="bi bi-person"></i>
+                  </div>
+
+                  <div class="flex-grow-1 text-start">
+                    <div class="fw-semibold">
+                      {{
+                        cliente.tipo_cliente === 'EMPRESA'
+                          ? cliente.razon_social
+                          : cliente.nombres + ' ' + cliente.apellidos
+                      }}
+                    </div>
+
+                    <small class="text-muted">
+                      {{ cliente.numero_documento || 'Sin documento registrado' }}
+                    </small>
+                  </div>
+
+                  @if (clienteSeleccionadoId === cliente.id) {
+                    <i class="bi bi-check-circle-fill text-primary fs-5"></i>
+                  } @else {
+                    <i class="bi bi-circle text-muted"></i>
+                  }
+                </button>
+              }
+            </div>
+          } @else if (contactoEncontrado) {
+            <div class="estado-inicial mb-3">
+              <i class="bi bi-person-exclamation"></i>
+              <span>Este contacto todavía no tiene clientes relacionados.</span>
+            </div>
+          } @else if (!mostrarRegistroContacto) {
+            <div class="estado-inicial mb-3">
+              <i class="bi bi-lock"></i>
+              <span>Primero identifica el contacto para continuar.</span>
+            </div>
+          }
+
+          <!-- OPCIONES DE CLIENTE -->
+          @if (contactoEncontrado || mostrarRegistroContacto) {
+            <div class="opciones-cliente mt-3">
+              <button
+                type="button"
+                class="btn-opcion"
+                [class.opcion-activa]="opcionCliente === 'NUEVO'"
+                (click)="cambiarOpcionCliente('NUEVO')"
+              >
+                <i class="bi bi-person-plus"></i>
+                <span>
+                  <strong>Nuevo cliente</strong>
+                  <small>Registrar persona o empresa</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="btn-opcion"
+                [class.opcion-activa]="opcionCliente === 'PENDIENTE'"
+                (click)="cambiarOpcionCliente('PENDIENTE')"
+              >
+                <i class="bi bi-question-circle"></i>
+                <span>
+                  <strong>Sin identificar</strong>
+                  <small>Completar información después</small>
+                </span>
+              </button>
+            </div>
+          }
+
+          <!-- FORMULARIO NUEVO CLIENTE -->
+          @if (mostrarRegistroCliente) {
+            <div class="nuevo-cliente-form mt-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Datos del nuevo cliente</h6>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-light"
+                  (click)="cambiarOpcionCliente('PENDIENTE')"
+                >
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+
+              <div class="btn-group w-100 mb-3" role="group">
+                <button
+                  type="button"
+                  class="btn"
+                  [class.btn-primary]="tipoCliente === 'PERSONA_NATURAL'"
+                  [class.btn-outline-primary]="tipoCliente !== 'PERSONA_NATURAL'"
+                  (click)="cambiarTipoCliente('PERSONA_NATURAL')"
+                >
+                  <i class="bi bi-person me-1"></i>
+                  Persona natural
+                </button>
+
+                <button
+                  type="button"
+                  class="btn"
+                  [class.btn-primary]="tipoCliente === 'EMPRESA'"
+                  [class.btn-outline-primary]="tipoCliente !== 'EMPRESA'"
+                  (click)="cambiarTipoCliente('EMPRESA')"
+                >
+                  <i class="bi bi-building me-1"></i>
+                  Empresa
+                </button>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <label class="form-label">Tipo documento</label>
+                  <select class="form-select" [(ngModel)]="clienteFormulario.tipo_documento">
+                    <option value="">Seleccionar</option>
+                    <option value="DNI">DNI</option>
+                    <option value="RUC">RUC</option>
+                    <option value="CE">Carné de extranjería</option>
+                  </select>
+                </div>
+
+                <div class="col-md-7">
+                  <label class="form-label">Número documento</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="clienteFormulario.numero_documento"
+                    placeholder="Número de documento"
+                  />
+                </div>
+
+                @if (tipoCliente === 'PERSONA_NATURAL') {
+                  <div class="col-md-6">
+                    <label class="form-label">Nombres</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [(ngModel)]="clienteFormulario.nombres"
+                      placeholder="Nombres"
+                    />
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label">Apellidos</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [(ngModel)]="clienteFormulario.apellidos"
+                      placeholder="Apellidos"
+                    />
+                  </div>
+                }
+
+                @if (tipoCliente === 'EMPRESA') {
+                  <div class="col-12">
+                    <label class="form-label">Razón social</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [(ngModel)]="clienteFormulario.razon_social"
+                      placeholder="Nombre de la empresa"
+                    />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILA INFERIOR: ATENCIÓN Y RESUMEN -->
+  <div class="row g-3">
+    <!-- 3. INFORMACIÓN DE LA ATENCIÓN -->
+    <div class="col-12 col-lg-7">
+      <div class="card card-form h-100">
+        <div class="card-header header-atencion">
+          <div class="d-flex align-items-center gap-3">
+            <div class="step-number step-atencion">3</div>
+
+            <div>
+              <h6 class="mb-0 fw-bold">Información de la atención</h6>
+              <small>Registra los detalles de la solicitud</small>
+            </div>
+
+            <i class="bi bi-clipboard2-check ms-auto fs-4 text-primary"></i>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Canal de atención</label>
+              <select class="form-select" [(ngModel)]="atencionFormulario.canal">
+                <option value="WHATSAPP">WhatsApp</option>
+                <option value="LLAMADA">Llamada telefónica</option>
+                <option value="PRESENCIAL">Presencial</option>
+                <option value="CORREO">Correo electrónico</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tipo de atención</label>
+              <select class="form-select" [(ngModel)]="atencionFormulario.tipo_atencion">
+                <option value="COTIZACION">Solicitud de cotización</option>
+                <option value="CONSULTA">Consulta</option>
+                <option value="RENOVACION">Renovación</option>
+                <option value="RECLAMO">Reclamo</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"> Tipo de seguro solicitado </label>
+              <select class="form-select" [(ngModel)]="atencionFormulario.tipo_seguro">
+                <option value="">Por determinar</option>
+                <option value="SOAT">SOAT</option>
+                <option value="SCTR">SCTR</option>
+                <option value="VIDA_LEY">Vida Ley</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Prioridad</label>
+              <select class="form-select" [(ngModel)]="atencionFormulario.prioridad">
+                <option value="NORMAL">Normal</option>
+                <option value="ALTA">Alta</option>
+                <option value="URGENTE">Urgente</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">
+                Motivo / detalle de la solicitud
+                <span class="text-danger">*</span>
+              </label>
+
+              <textarea
+                class="form-control"
+                rows="4"
+                [(ngModel)]="atencionFormulario.motivo"
+                placeholder="Describe qué solicita el contacto, para quién es el seguro y cualquier información importante..."
+              >
+              </textarea>
+
+              <small class="text-muted">
+                Registra los detalles necesarios para dar seguimiento a esta atención.
+              </small>
+            </div>
+
+            <div class="col-12">
+              <div class="responsable-box">
+                <div class="responsable-icon">
+                  <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div>
+                  <small class="text-muted d-block">Responsable de la atención</small>
+                  <strong>{{ nombreResponsable }}</strong>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary ms-auto">
+                  Asignado automáticamente
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. RESUMEN -->
+    <div class="col-12 col-lg-5">
+      <div class="card card-form resumen-card h-100">
+        <div class="card-header header-resumen">
+          <div class="d-flex align-items-center gap-3">
+            <div class="step-number step-resumen">4</div>
+
+            <div>
+              <h6 class="mb-0 fw-bold">Resumen de la atención</h6>
+              <small>Verifica la información antes de guardar</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="resumen-seccion">
+            <div class="resumen-titulo">
+              <i class="bi bi-whatsapp text-success"></i>
+              Contacto
+            </div>
+
+            <div class="resumen-dato">
+              <span>Número</span>
+              <strong>{{ telefono || 'No identificado' }}</strong>
+            </div>
+
+            <div class="resumen-dato">
+              <span>Nombre</span>
+              <strong>
+                {{ contactoSeleccionado?.nombre || contactoNombre || 'Sin nombre' }}
+              </strong>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="resumen-seccion">
+            <div class="resumen-titulo">
+              <i class="bi bi-person text-primary"></i>
+              Cliente
+            </div>
+
+            <div class="resumen-dato">
+              <span>Identificación</span>
+
+              <strong>
+                @if (opcionCliente === 'EXISTENTE') {
+                  Cliente existente
+                } @else if (opcionCliente === 'NUEVO') {
+                  Nuevo cliente
+                } @else {
+                  Pendiente
+                }
+              </strong>
+            </div>
+
+            @if (opcionCliente === 'EXISTENTE') {
+              @for (cliente of clientes; track cliente.id) {
+                @if (clienteSeleccionadoId === cliente.id) {
+                  <div class="resumen-cliente">
+                    {{
+                      cliente.tipo_cliente === 'EMPRESA'
+                        ? cliente.razon_social
+                        : cliente.nombres + ' ' + cliente.apellidos
+                    }}
+                  </div>
+                }
+              }
+            }
+
+            @if (opcionCliente === 'NUEVO') {
+              <div class="resumen-cliente">
+                @if (tipoCliente === 'EMPRESA') {
+                  {{ clienteFormulario.razon_social || 'Razón social pendiente' }}
+                } @else {
+                  {{
+                    (clienteFormulario.nombres + ' ' + clienteFormulario.apellidos).trim() ||
+                      'Datos pendientes'
+                  }}
+                }
+              </div>
+            }
+          </div>
+
+          <hr />
+
+          <div class="resumen-seccion">
+            <div class="resumen-titulo">
+              <i class="bi bi-clipboard-check text-primary"></i>
+              Atención
+            </div>
+
+            <div class="resumen-dato">
+              <span>Canal</span>
+              <strong>{{ atencionFormulario.canal }}</strong>
+            </div>
+
+            <div class="resumen-dato">
+              <span>Tipo</span>
+              <strong>{{ atencionFormulario.tipo_atencion }}</strong>
+            </div>
+
+            <div class="resumen-dato">
+              <span>Seguro</span>
+              <strong>{{ atencionFormulario.tipo_seguro || 'Por determinar' }}</strong>
+            </div>
+
+            <div class="resumen-dato">
+              <span>Prioridad</span>
+              <strong>{{ atencionFormulario.prioridad }}</strong>
+            </div>
+          </div>
+
+          <div class="resumen-estado mt-3">
+            <i class="bi bi-clock-history me-2"></i>
+            Estado inicial: <strong>En proceso</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES DE ACCIÓN -->
+  <div class="acciones-formulario mt-4">
+    <button
+      type="button"
+      class="btn btn-light btn-cancelar"
+      (click)="limpiarFormulario()"
+      [disabled]="guardando"
+    >
+      <i class="bi bi-x-circle me-2"></i>
+      Cancelar
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-primary btn-guardar"
+      (click)="guardarAtencion()"
+      [disabled]="guardando"
+    >
+      @if (guardando) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Registrando atención...
+      } @else {
+        <i class="bi bi-check-circle me-2"></i>
+        Guardar y registrar atención
+      }
+    </button>
+  </div>
+</div>

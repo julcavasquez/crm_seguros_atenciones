@@ -29,6 +29,13 @@ export const routes: Routes = [
         path: 'usuarios',
         loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.UsuariosComponent),
       },
+      {
+        path: 'nueva-atencion',
+        loadComponent: () =>
+          import('./pages/atenciones/nueva-atencion/nueva-atencion').then(
+            (m) => m.NuevaAtencionComponent,
+          ),
+      },
     ],
   },
 
